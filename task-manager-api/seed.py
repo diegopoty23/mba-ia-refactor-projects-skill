@@ -8,9 +8,12 @@ from datetime import datetime, timedelta
 def seed_data():
     with app.app_context():
 
-        Task.query.delete()
-        User.query.delete()
-        Category.query.delete()
+        for task in db.session.query(Task).all():
+            db.session.delete(task)
+        for user in db.session.query(User).all():
+            db.session.delete(user)
+        for category in db.session.query(Category).all():
+            db.session.delete(category)
         db.session.commit()
 
         u1 = User()
