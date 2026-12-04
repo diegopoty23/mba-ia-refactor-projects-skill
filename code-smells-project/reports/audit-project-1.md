@@ -304,3 +304,61 @@ Antes da refatoração, testar ou criar cobertura mínima para:
 - A presença de proteção externa, como proxy/reverse proxy, não pode ser confirmada pelo repositório.
 - Não foram medidas consultas ou volumes reais de dados.
 - Os resultados não substituem testes dinâmicos de segurança.
+
+## 11. Resultados da Fase 3
+
+### Arquivos criados
+
+- `config.py`
+- `routes.py`
+- `services.py`
+- `schemas.py`
+- `tests.py`
+- `reports/audit-project-1.md`
+
+### Arquivos modificados
+
+- `app.py`
+- `database.py`
+- `models.py`
+- `repositories.py`
+- `controllers.py`
+- `README.md`
+
+### Arquivos removidos
+
+Nenhum arquivo anterior foi removido: `controllers.py`, `models.py` e `database.py` foram reorganizados e mantidos como módulos da nova arquitetura.
+
+### Findings tratados
+
+| Finding | Resultado |
+|---|---|
+| P1-01 | Corrigido parcialmente: `/admin/query` foi limitado a consultas SELECT em tabelas permitidas e protegido por token administrativo. |
+| P1-02 | Corrigido: senhas novas são armazenadas com PBKDF2-HMAC-SHA256; usuários existentes em texto puro são migrados na inicialização. |
+| P1-03 | Corrigido: segredo e token administrativo podem ser configurados por ambiente; debug não é habilitado por padrão; health check não expõe segredo. |
+| P1-04 | Corrigido: consultas controladas por parâmetros vinculados; os filtros dinâmicos usam parâmetros SQLite. |
+| P1-05 | Corrigido parcialmente: endpoints administrativos exigem `X-Admin-Token`. Demais endpoints continuam sem autenticação por ausência de um mecanismo de identidade aprovado no projeto. |
+| P1-06 | Corrigido: criação de pedidos usa transação SQLite e valida estoque antes das gravações. |
+| P1-07 | Corrigido: pedidos são montados com uma consulta adicional conjunta via `JOIN`, evitando consultas por cada item. |
+| P1-08 | Corrigido: aplicação separada em rotas, controllers, services, repositories, schemas, models e database. |
+| P1-09 | Corrigido parcialmente: respostas deixam de expor exceções internas e o app possui handler central para erros não tratados. |
+| P1-10 | Corrigido: validação de produtos centralizada em `ProdutoService`. |
+| P1-11 | Corrigido: imports não utilizados foram removidos dos módulos refatorados. |
+
+### Validações executadas
+
+- `python -m compileall -q .`: aprovada.
+- `python tests.py`: 7 testes executados e aprovados.
+- Inicialização: aprovada com `python app.py`; debug desabilitado por padrão.
+- `GET /health`: HTTP 200; sem exposição de `secret_key`.
+- `GET /produtos`: HTTP 200; 10 produtos retornados.
+- `POST /login`: HTTP 200 com credenciais do usuário inicial.
+- `POST /admin/reset-db` sem token: HTTP 401.
+- Testes com banco temporário: CRUD básico, busca, login, pedidos, estoque, proteção administrativa e prevenção de consulta arbitrária passaram.
+
+### Limitações
+
+- Não foi criada autenticação/autorização para todas as operações da API além dos endpoints administrativos, por não haver mecanismo de identidade aprovado e sem introduzir dependência nova.
+- O reset administrativo continua como funcionalidade disponível somente com token; sua integração com clientes externos não foi validada.
+- Não foram realizados testes de carga para medir a melhoria das consultas.
+- Não foi executada validação de implantação em servidor WSGI ou proxy externo.
