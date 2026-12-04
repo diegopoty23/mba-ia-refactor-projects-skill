@@ -4,10 +4,18 @@
   "description": "Boilerplate com código legado para refatoração",
   "main": "src/app.js",
   "scripts": {
-    "start": "node src/app.js"
+    "start": "node src/app.js",
+    "test": "node --test"
   },
   "dependencies": {
     "express": "^4.18.2",
-    "sqlite3": "^5.1.6"
+    "sqlite3": "^6.0.1"
+  },
+  "overrides": {
+    "qs": "^6.16.2",
+    "tar": "^8.1.2"
+  },
+  "engines": {
+    "node": ">=20.17.0"
   }
 }
